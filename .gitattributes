@@ -1,0 +1,7 @@
+* text=auto
+android/gradlew text eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.jar binary
+*.ttf binary

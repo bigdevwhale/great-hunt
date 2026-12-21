@@ -1,0 +1,22 @@
+# built or local files
+Great-Hunt.html
+Great-Hunt-Watch.html
+*.apk
+*.apk.idsig
+*.aab
+*.jks
+*.keystore
+debug.log
+android/build/
+android/app/build/
+android/android-home/
+android/.gradle/
+android/log.txt
+android/local.properties
+.gradle/
+node_modules/
+__pycache__/
+# style studies, raw previews and local review notes
+style-studies/
+preview/
+REVIEW.md

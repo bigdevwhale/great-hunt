@@ -1,0 +1,46 @@
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies { classpath 'com.android.tools.build:gradle:8.6.1' }
+}
+apply plugin: 'com.android.application'
+// The game files: scripts named in index.html come from the project root; hunt.css and the art it
+// uses come from android/build/web, which `node bundle.cjs` writes (with list.txt naming every asset).
+def root = rootProject.projectDir.parentFile
+def built = new File(root, 'android/build/web')
+def web = layout.buildDirectory.dir('generated/huntAssets')
+def scripts = (new File(root, 'index.html').text =~ /<script src="([^"]+)"><\/script>/).collect { it[1] }
+def listed = new File(built, 'list.txt')
+def releaseStore = System.getenv('SIGNING_STORE_FILE')?.with { file(it) }?.with { it.isFile() ? it : null }
+android {
+    namespace 'com.greathunt.game'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.greathunt.game'
+        minSdk 26
+        targetSdk 35
+        versionCode((System.getenv('VERSION_CODE') ?: '24') as int)
+        versionName(System.getenv('VERSION_NAME') ?: '0.22.0')
+    }
+    if (releaseStore != null) signingConfigs {
+        release {
+            storeFile releaseStore
+            storePassword System.getenv('SIGNING_STORE_PASSWORD')
+            keyAlias System.getenv('SIGNING_KEY_ALIAS')
+            keyPassword(System.getenv('SIGNING_KEY_PASSWORD') ?: System.getenv('SIGNING_STORE_PASSWORD'))
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig releaseStore != null ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    sourceSets.main.assets.srcDir(web)
+}
+def pack = tasks.register('huntWeb', Sync) {
+    doFirst { if (!listed.isFile()) throw new GradleException('Run `node bundle.cjs` in the project root first.') }
+    from(root) { include(['index.html', 'art/OFL-kurale.txt', 'art/OFL-alegreya.txt', 'art/OFL-ptsans.txt'] + scripts) }
+    from(built) { include(['hunt.css'] + (listed.isFile() ? listed.readLines().findAll { it } : [])) }
+    into(web)
+}
+tasks.named('preBuild').configure { dependsOn(pack) }

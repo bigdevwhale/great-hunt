@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Великая охота</string>
+    <string name="loading">Поднимаем паруса…</string>
+    <string name="error">Не удалось открыть игру. Обновите Android System WebView или Chrome и повторите попытку.</string>
+    <string name="retry">Повторить</string>
+    <color name="midnight">#0C1426</color>
+    <style name="HuntTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/midnight</item>
+        <item name="android:colorAccent">#FFD489</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:fontFamily">serif</item>
+    </style>
+</resources>
