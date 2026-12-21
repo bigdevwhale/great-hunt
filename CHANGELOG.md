@@ -15,6 +15,6 @@ then close it like any HTML comment. "<!-- tg skip -->" posts nothing.
 - **Legend fights are events.** The legend looms over the whole field, every blow to the hunter shakes the table in the chapter's omen colour, and its defeat has its own moment: the seal cracks and fades. Tap to skip; reduced motion turns it off.
 - **Painted icons and badges.** New painted icons in every menu and on the ship, attack and life badges, empty-slot marks, a horned ring for legends and a new cabin painting.
 - **Battle, guild, bestiary and story screens** redrawn: lighter felt, plaques for hints and buttons, a 2×2 guild, a bestiary of medallions and a framed story book.
-- **Android:** the release APK now carries every painting the game uses and is signed with the release key. If you installed an earlier debug APK, uninstall it first.
+- **Android:** the APK now carries every painting the game uses. It is still signed with a debug key, so if you installed an earlier APK, uninstall it first.
 
 <!-- tg skip -->
