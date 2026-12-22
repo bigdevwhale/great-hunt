@@ -13,11 +13,13 @@ then close it like any HTML comment. "<!-- tg skip -->" posts nothing.
 - **One new rule at a time.** Squad orders join in from chapter 2 and enemy magic from chapter 3. Legends fight with their own attack only.
 - **A calmer table.** The enemy plate shows only this turn's action, magic plaques appear a turn before they matter, and a hint explains how to stop a legend's blow one turn ahead.
 - **Faster start.** The story of the world takes three pages instead of five.
+- **Android:** the APK is still signed with a debug key and cannot update an older one. Uninstall the earlier APK first; this also deletes its saved game.
 
 <!-- tg
 Главы стали короче: 10 боёв вместо 17, остальные по желанию.
 Бои без стен: первая легенда и последняя глава заметно честнее.
 Новые правила появляются постепенно, а в бою меньше лишнего текста.
+Android: сначала удалите старую версию, сохранение при этом пропадёт.
 -->
 
 ## [0.22.0] - 2026-12-21
