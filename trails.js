@@ -371,14 +371,16 @@ const guides=[
  [57,'Часовщик','Подкручивает на часах стрелку отлива.','В бою со следующим стражем первый враг замёрзнет на два хода.',b=>b.enemy[2].ice=2],
  [14,'Булочник с перевала','Выкатывает на тропу колесо горячего хлеба.','В бою со следующим стражем получишь 6 брони.',b=>b.armor+=6]
 ]
+const skipped=r=>{const [,,start,n]=itineraries[r];return routes[r].filter(k=>k>=start&&k<start+n).length}
 function crossing(r){
- const x=port(r),[,,start,n]=itineraries[r]
+ const x=port(r),[,,start]=itineraries[r]
  if(x.crossed&&x.step<=x.crossed.until)return '<p class="routeBonus">'+(x.crossed.fast?guides[x.guide][3]:'За длинный путь · набор после стража')+'</p>'
  if(x.step!==start)return ''
+ const n=skipped(r)
  return tile('cross',guides[x.guide][0],guides[x.guide][1],'Переправа · можно пропустить '+n+(n===1?' бой':' боя'))
 }
 function crossingPage(r){
- const x=port(r),[id,title,line,perk]=guides[x.guide],n=itineraries[r][3]
+ const x=port(r),[id,title,line,perk]=guides[x.guide],n=skipped(r)
  pop('<h2>'+title+'</h2><p>'+line+'</p>'+
  tile('shorten',id,'Срезать путь · '+n+(n===1?' бой':' боя'),perk+' Карты останутся у тебя. За пропуск монет нет.')+
  tile('close',kinId(r,x.step),'Идти пешком','Начни бой на маршруте. После следующего стража получишь ещё один набор.'))
@@ -388,7 +390,7 @@ function crossRoad(r,fast){
  if(x.step!==start||x.crossed||start>=6&&x.choice==null)return
  x.crossed={fast,until:[5,11,16].find(k=>k>start)}
  if(fast){
-  x.step+=n;x.miss=0;x.assist=false
+  x.step=stopFrom(r,start+n);x.miss=0;x.assist=false
   learnPath(r,0)
   if(x.choice!=null){learnPath(r,x.choice+1);if(x.proof)learnPath(r,2-x.choice)}
   memories(r);island(r);sfx('bell')
@@ -406,9 +408,9 @@ function trailAward(b,r,k){
 }
 function trailMap(r){
  const x=port(r)
- pop('<h2>'+realms[r].name+'</h2>'+Array.from({length:17},(_,j)=>{
+ pop('<h2>'+realms[r].name+'</h2>'+routes[r].map((j,i)=>{
   const m=missions[questId(r,j)]
-  return '<p class="milestone '+(j===x.step?'here':'')+'"><strong>'+(j<x.step?'✓ ':j+1+' · ')+routeRole(m)+'</strong><br>'+m.name+(j===itineraries[r][2]?' · переправа':'')+(goalAt(m)||j===16?'<br><small>'+missionText(m)+'</small>':'')+'</p>'
+  return '<p class="milestone '+(j===x.step?'here':'')+'"><strong>'+(j<x.step?'✓ ':i+1+' · ')+routeRole(m)+'</strong><br>'+m.name+(j===itineraries[r][2]?' · переправа':'')+(goalAt(m)||j===16?'<br><small>'+missionText(m)+'</small>':'')+'</p>'
  }).join('')+button('close','К маршруту'))
 }
 function readyCup(){return port(0).step>=6||!!chronicle().ends.length}
@@ -451,7 +453,8 @@ const operations=[
 function operationAt(m){
  return m.k===7+m.r%2&&!goalAt(m)?m.r%4:null
 }
-function patrolAt(m){return m.k===0&&m.r===0||m.k>=15?null:(m.k+3*m.r)%4}
+// Orders for the enemy squad join in from the second chapter.
+function patrolAt(m){return m.r===0||m.k>=15?null:(m.k+3*m.r)%4}
 function preparePatrol(b){
  const m=missions[b.m],{r,k}=m
  if(b.extra||b.storyId!=null||k>16)return

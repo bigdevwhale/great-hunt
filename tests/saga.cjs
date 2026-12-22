@@ -72,6 +72,23 @@ for(const {r} of realms)for(const hazard of [0,12]){
 }
 seed=beforeOpenings
 console.log('5000 first hands and 24 local reinforcements OK')
+// The main route: ten different stops with every story beat, special goal and guardian; old saves land on it.
+for(const {r} of realms){
+ assert.equal(new Set(routes[r]).size,10)
+ for(const k of [0,3,5,6,11,12,15,16,itineraries[r][1],itineraries[r][2]])assert.ok(onRoute(r,k),r+' misses '+k)
+}
+for(let k=0;k<=17;k++){
+ globalThis.data={wins:[],coins:0,deck:starter};const x=port(0)
+ x.step=k;if(k>6)x.choice=0
+ settleRoutes()
+ assert.ok(x.step>=k&&(x.step===17||onRoute(0,x.step)))
+ if(x.step!==k)for(let j=0;j<Math.min(x.step,15);j++)assert.ok(world().owned.includes(kinId(0,j)))
+ const at=x.step;settleRoutes();assert.equal(x.step,at)
+}
+delete globalThis.data
+for(const {r} of realms)for(let k=0;k<17;k++){const m=missions[questId(r,k)];assert.ok(m.hp>=20&&m.hp<=52,m.name+' '+m.hp)}
+seed=beforeOpenings
+console.log('Routes, old saves and health limits OK')
 let overall=0,total=0
 for(let r=0;r<12;r++){
  let turns=0
@@ -83,7 +100,8 @@ for(let r=0;r<12;r++){
    const b=run(questId(r,k),d,{saga:true,companion:1,armor:k>=6?3:0,proof:true})
    w+=Number(b.result==='win');n++;a+=b.turn
   }
-  rates.push(Math.round(100*w/n))
+  rates.push((onRoute(r,k)?'*':'')+Math.round(100*w/n))
+  if(rounds>=60&&onRoute(r,k))assert.ok(w/n>.12,'wall at '+r+' / '+k)
   overall+=w
   turns+=a/Math.max(1,w)
  }
@@ -96,7 +114,7 @@ const reports=[]
 for(let n=0;n<rounds;n++){
  let turns=0,attempts=0,extra=0
  const previous=['','']
- for(let r=0;r<12;r++)for(let k=0;k<17;k++){
+ for(let r=0;r<12;r++)for(const k of routes[r]){
   const m=questId(r,k),path=(n+r)%2
   let won=false
   for(let tries=0;tries<50&&!won;tries++){

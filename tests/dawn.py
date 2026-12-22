@@ -72,7 +72,7 @@ with sync_playwright() as pw:
     p.reload()
     assert run("data.coins") == amount
     tap('sagaNext')
-    assert run("screen==='saga'&&!!find('sailTo:23')")
+    assert run("screen==='saga'&&!!find('sailTo:'+questId(0,2))")
     assert not errors,errors
     print('Cover, first play, old save, cabin items, reward swap, resume OK')
     browser.close()

@@ -88,6 +88,7 @@ function patrolNote(m,visible){
  const p=patrolAt(m),zone=m.k===legend?wildZones[m.r%4]:null
  return (p==null?'':'<p class="patrolNote"><b>'+patrols[p][0]+'</b> · '+patrols[p][1]+'</p>')+
  (operationAt(m)!=null?'<small>Выполни задачу вместо победы над вожаком и получи набор при первом прохождении.</small>':'')+
+ (m.calm?'<p>Подкрепления врага придут только с 3-го хода.</p>':'')+
  (zone?'<p>Во второй фазе каждую ночь меняется линия. '+zone[1]+'</p>':'')
 }
 function zoneHint(b){
@@ -96,7 +97,7 @@ function zoneHint(b){
 }
 function patrolUI(b,enemyMoving){
  const field=app.querySelector('.field')
- if(b.patrol!=null)app.querySelector('.enemyName small').append(' · '+patrols[b.patrol][0])
+ if(b.patrol!=null&&b.turn===1)app.querySelector('.enemyName small').append(' · '+patrols[b.patrol][0])
  if(b.zone)app.querySelector('.enemyName small').prepend(b.phase===3?'III · ':'II · ')
  if(!b.zone)return
  field.classList.add('awakened')

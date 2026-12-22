@@ -101,7 +101,7 @@ const lords=[
  'Лечится на 5, если в этот ход не было чар.',
  'Призывает саблезуба с 2 ♥.',
  'Сбрасывает у всех союзников по 2 ♥, кроме тыла.',
- 'Поглощает до 6 единиц урона за прошлый ход, исцеляя себя.'
+ 'Поглощает до 3 единиц урона за прошлый ход, исцеляя себя.'
 ]
 const crewNames=['Мика','Шип','Рута','Лот','Финт','Грём','Иголка','Седой','Пшёнка','Ян','Снег','Лада','Ключник']
 const supplies=[
@@ -114,22 +114,37 @@ const supplies=[
 const mateFace=i=>i===12?711:kinId(i,[4,2,8,2,4,4,1,2,2,8,2,14][i])
 const questId=(r,k)=>22+r*17+k
 const duel=15,legend=16
-// Balance pass 9: per-battle HP nudges fitted to the campaign bot (tests/saga.cjs), so each chapter has no walls or freebies
-// and difficulty rises gently from chapter 1 to 12 (bot ≈72% → ≈45%). Brutal outliers are left to Bruno's assist.
-const hpTune=[
- [0,0,2,0,2,-7,2,0,2,0,-4,0,0,2,0,0,-7],
- [-7,0,-2,-7,0,-7,0,-6,0,-7,0,-1,3,0,-7,0,0],
- [-7,0,1,-7,-7,-7,-4,0,-7,0,0,-2,-7,0,-3,0,-7],
- [-7,-7,-1,0,-7,-7,-4,0,0,0,0,1,-7,-7,-7,0,-7],
- [-7,3,0,0,-7,-6,-1,0,-7,1,-7,-3,0,-2,-7,-1,-7],
- [-7,0,0,0,-7,0,0,0,0,0,-7,-7,-7,3,-7,-3,0],
- [-7,0,0,-7,0,-7,0,3,-7,0,0,-1,-1,-7,1,-7,0],
- [-7,2,-6,2,-7,-7,-7,3,0,-1,-7,0,-7,0,-7,-7,0],
- [-7,-7,0,0,0,-4,3,-7,3,-7,-7,-7,0,-4,3,0,-7],
- [-5,3,-6,-7,-7,0,-7,-7,-7,3,-7,-7,3,0,-7,0,-6],
- [-1,-7,3,-7,-7,-7,3,3,-5,3,-3,-7,-7,-7,0,-7,0],
- [-3,-7,-7,3,-3,-4,-7,1,-7,-2,-7,0,0,0,-7,0,-7]
+// The main route visits ten of the seventeen stops. IDs and step values stay as they were, so old saves,
+// thresholds and scenes keep working. The other stops become optional battles once the ship has passed them.
+const routes=[
+ [0,2,3,5,6,7,11,12,15,16],[0,2,3,5,6,7,11,12,15,16],[0,3,4,5,6,8,11,12,15,16],[0,3,5,6,8,9,11,12,15,16],
+ [0,2,3,5,6,7,11,12,15,16],[0,1,3,5,6,8,11,12,15,16],[0,1,3,5,6,7,11,12,15,16],[0,3,5,6,7,10,11,12,15,16],
+ [0,3,5,6,7,8,11,12,15,16],[0,3,5,6,8,11,12,13,15,16],[0,1,3,5,6,7,11,12,15,16],[0,3,5,6,8,11,12,14,15,16]
 ]
+const legs=routes[0].length,allLegs=routes.length*legs
+const onRoute=(r,k)=>routes[r].includes(k)
+// First main stop at or after k; 17 means that the chapter is finished.
+const stopFrom=(r,k)=>routes[r].find(j=>j>=k)??17
+const legsDone=r=>routes[r].filter(k=>k<port(r).step).length
+const voyageLegs=()=>realms.reduce((n,w)=>n+legsDone(w.r),0)
+// Balance pass 10: per-battle HP nudges fitted to the campaign bot, together with calmStops below. Targets fall from about 72%
+// bot wins in chapter 1 to about 45% in chapter 12; guardians and legends sit a little lower. tests/saga.cjs guards against walls.
+const hpTune=[
+ [0,16,16,17,9,9,16,-3,2,14,-1,-7,8,14,14,-4,-7],
+ [12,12,-9,11,4,4,8,10,4,9,9,-3,3,-8,5,4,13],
+ [8,19,3,10,16,-5,17,17,17,16,-1,9,15,-2,11,3,-3],
+ [-6,0,-7,3,2,-8,10,9,8,0,0,5,1,-13,-6,-6,-9],
+ [-8,3,-4,2,-1,-15,1,-2,-19,0,0,-11,-1,-9,-8,-2,-13],
+ [-2,2,18,1,-2,16,12,-1,12,6,-5,-2,14,14,0,13,19],
+ [-5,-8,1,1,7,-15,-6,3,3,5,3,1,4,-16,0,-18,3],
+ [5,5,5,4,-7,-15,2,3,0,-7,2,7,-7,1,-10,0,-10],
+ [-15,-6,6,-8,1,-15,4,4,3,-16,3,-19,2,-11,2,1,-5],
+ [-7,7,5,-8,-2,-4,3,-16,-7,4,-7,-15,3,-5,-8,2,-2],
+ [-8,5,10,4,4,-12,8,8,8,7,-6,-15,0,6,-9,2,15],
+ [7,-5,-15,-5,-13,-3,5,5,-7,4,-12,7,3,-4,-7,2,-14]
+]
+// Stops where the enemy squad snowballed before the player had a board: reinforcements start on turn 3.
+const calmStops=[[3,5,12,16],[0,3,5,7,9,16],[0,1,3,4,5,6,8,9,11,12,14,16],[0,1,4,5,6,9,12,14,16],[0,3,4,6,10,12,14,15,16],[0,2,4,5,8,10,11,12,14,15,16],[0,3,4,5,8,9,11,12,16],[0,2,4,5,6,10,12,14,15,16],[1,7,10,11,15,16],[2,3,4,6,8,10,11,14,16],[1,3,4,5,8,11,12,13,15,16],[0,1,2,5,6,8,9,10,11,14,16]]
 const duelRule=['Эйра бьёт сильнейшего на 2 в чётный ход.','Лоцман ставит капкан на пустую клетку каждый третий ход.']
 for(const {name:zone,r,cast,intro,end} of realms)for(let k=0;k<17;k++){
  const titan=[5,11,16].includes(k),id=k===legend?700+r:k===duel?(r%2?kinId(11,14):19):kinId(r,k)
@@ -144,7 +159,8 @@ for(const {name:zone,r,cast,intro,end} of realms)for(let k=0;k<17;k++){
  const hp=24+Math.floor(r*.85)+Math.floor(k/3)+(titan?4:0)+(k===legend?3:0)+[0,3,-2,1,7,-4,1,3,2,1,-1,0][r]+(k===5&&[0,5].includes(r)?-3:0)+(k===16?[1,0,-2,-1,0,0,6,-1,0,-1,-3,-2][r]:0)+(titan?[-1,0,-2,-1,0,-3,1,0,0,-1,-3,-1][r]:[0,3,0,3,5,0,4,5,4,3,1,2][r])+hpTune[r][k]
  const pool=[kinId(r,k%2&&r!==10?6:0),kinId(r,[1,2,8,10][k%4]),kinId(r,(k+4)%15),[0,4,23,33,57,38,53,62,72,48,1,27][r],kinId(r,(k*2+3)%15),kinId(r,titan?11:9)]
  const warning=titan?' Вторая фаза. '+signal({titan,r,k})[0]+'.':''
- missions.push({id,zone,name,r,k,titan,hp,pool,danger:danger+warning,rule:tides[r]+' '+danger+warning,story:intro,end:k===legend?end:'Испытание пройдено: '+name+' оставляет нам знак прохода и уступает дорогу.'})
+ const calm=calmStops[r].includes(k)
+ missions.push({id,zone,name,r,k,titan,calm,hp,pool,danger:danger+warning,rule:tides[r]+' '+danger+warning,story:intro,end:k===legend?end:'Испытание пройдено: '+name+' оставляет нам знак прохода и уступает дорогу.'})
 }
 function sagaWeather(b,spawn,block){
  const {r,k}=missions[b.m],t=b.turn,even=t%2===0,third=t%3===0
@@ -197,7 +213,7 @@ function sagaWeather(b,spawn,block){
    case 8:if(!b.cast)mend(5);break
    case 9:spawn(kinId(r,5),2);break
    case 10:b.team.slice(0,4).forEach(x=>{if(x)x.h-=2});break
-   case 11:mend(Math.min(6,Math.max(0,(b.past.at(-2)||b.boss)-b.boss)));break
+   case 11:mend(Math.min(3,Math.max(0,(b.past.at(-2)||b.boss)-b.boss)));break
   }
   return
  }
@@ -240,6 +256,18 @@ function chronicle(){
  return data.saga??={at:0,ends:[],counters:['',''],ports:realms.map(()=>({step:0,badges:[],miss:0}))}
 }
 const port=r=>chronicle().ports[r]
+// Saves from the seventeen-stop route may wait at a stop that is optional now. Move them on, keeping every local card.
+function settleRoutes(){
+ if(!data.saga)return
+ const f=data.fight,busy=f?.saga&&!f.extra&&!f.paid?missions[f.m]:null
+ for(const {r} of realms){
+  const x=port(r),to=stopFrom(r,x.step)
+  if(to===x.step||busy&&busy.r===r&&busy.k===x.step)continue
+  x.step=to;x.miss=0;x.assist=false
+  learnPath(r,0)
+  if(x.choice!=null){learnPath(r,x.choice+1);if(x.proof)learnPath(r,2-x.choice)}
+ }
+}
 const accessible=r=>gates[r].every(i=>port(i).step===17)
 const totalLegs=()=>chronicle().ports.reduce((n,x)=>n+x.step,0)
 const solved=()=>chronicle().ports.filter(x=>x.proof).length
@@ -287,7 +315,7 @@ function sagaAward(b){
  if(b.first){
   trailAward(b,r,k)
   if(b.rescued){lodge().packs++;b.news.push(operations[b.job.id][0]+' · набор в альбоме')}
-  x.step++;x.miss=0;x.assist=false
+  x.step=stopFrom(r,k+1);x.miss=0;x.assist=false
   if(x.boon==='ambush'){lodge().packs++;b.news.push('Засада · набор в альбоме')}
   if(x.boon&&--x.rest<=0)delete x.boon
   if(b.plan?.elite){b.prize+=6;b.news.push('Элита · +6 монет')}
@@ -299,6 +327,7 @@ function sagaAward(b){
    learnPath(r,0)
    if(x.choice!=null)learnPath(r,x.choice+1)
    if(x.proof)learnPath(r,2-x.choice)
+   if(x.step>k+1&&k<14)b.news.push('Карты с соседних троп · '+(Math.min(15,x.step)-k-1))
   }else if(k===duel){
    s.counters[r%2]=b.spells*2>b.units?'magic':'army'
    b.news.push(missions[b.m].name+' запомнит твою тактику')
@@ -423,7 +452,7 @@ function quickPass(m){
  }
  say('Команда не уверена в победе. Этот бой лучше сыграть самому.')
 }
-const noteStops=[3,9,12]
+const noteStops=r=>[3,stopFrom(r,7),12]
 const roadNotes=[
  ['Черепица под ногами гудит, как палуба. Бруно сушит мои носки на флюгере и уверяет, что ветер здесь пахнет его детством.','Внизу, под водой, горят окна. Кто-то накрыл там стол на двоих и всё ещё ждёт гостей.','Маячница шепчет, что сестра проходила здесь в штиль. На перилах остался узел — тот самый, которому я её учил.'],
  ['Яблоки здесь звенят, если их уронить. Бруно набрал полный фартук и теперь ходит осторожно, как с яйцами.','Под корнями старой яблони кто-то вырезал кораблик с красным парусом.','Садовница говорит: птица не берёт плоды у тех, кто кого-то ждёт. Мне не досталось ни одного.'],
@@ -440,7 +469,7 @@ const roadNotes=[
 ]
 function roadNote(b){
  if(!b.saga||b.extra||b.result!=='win'||!b.first)return ''
- const m=missions[b.m],j=noteStops.indexOf(m.k)
+ const m=missions[b.m],j=noteStops(m.r).indexOf(m.k)
  return j<0||!roadNotes[m.r]?'':'<blockquote class="roadNote"><small>Из судового журнала</small><p>'+roadNotes[m.r][j]+'</p></blockquote>'
 }
 function panorama(r,right=false){
@@ -454,11 +483,11 @@ function atlasPage(title,html,back){
 function atlas(){
  const s=chronicle(),next=port(s.at).step<17?s.at:realms.findIndex(w=>accessible(w.r)&&port(w.r).step<17)
  atlasPage('Двенадцать дверей','<div class="atlasTools">'+
-  '<small>Книга приливов · '+totalLegs()+' / 204</small>'+button('atlasLog',sigil('book')+' Журнал','atlasLog')+'</div>'+
+  '<small>Книга приливов · '+voyageLegs()+' / '+allLegs+'</small>'+button('atlasLog',sigil('book')+' Журнал','atlasLog')+'</div>'+
   (next<0?button('finals','Вернуться к воротам','gold'):'')+plusLink()+
   '<div class="archipelago">'+realms.map(w=>{
   const x=port(w.r),locked=!accessible(w.r)
-  return button('island:'+w.r,panorama(w.r,x.step===17)+(locked?'<i class="sealLock">'+sigil('lock')+'</i>':x.step===17?'<i class="sealLock clear">'+sigil('mark')+'</i>':'')+'<b>'+w.name+'</b><small>'+(locked?'После гл. '+gates[w.r].map(i=>i+1).join(' и '):(x.step===17?'Завершено':x.step+' / 17')+(x.proof?' · ✦':''))+'</small>','islet'+(w.r===next?' currentIsle':''),locked)
+  return button('island:'+w.r,panorama(w.r,x.step===17)+(locked?'<i class="sealLock">'+sigil('lock')+'</i>':x.step===17?'<i class="sealLock clear">'+sigil('mark')+'</i>':'')+'<b>'+w.name+'</b><small>'+(locked?'После гл. '+gates[w.r].map(i=>i+1).join(' и '):(x.step===17?'Завершено':legsDone(w.r)+' / '+legs)+(x.proof?' · ✦':''))+'</small>','islet'+(w.r===next?' currentIsle':''),locked)
  }).join('')+'</div>','home')
 }
 function atlasLog(){
@@ -526,16 +555,16 @@ function island(r){
  (quickPassable(questId(r,k))?button('quickPass:'+questId(r,k),sigil('swords')+'<span><b>Доверить бой команде</b><small>Если колода явно сильнее, победа засчитается сразу</small></span>','quickPass'):'')+
  (x.miss?button('assist',(x.assist?'✓ ':'')+'Помощь Бруно · '+Math.min(5,x.miss)*3+' брони и −'+Math.min(5,x.miss)*2+' ♥ врагу'+(x.miss>=3?' · без чар отряда':'')+(x.miss>=5?' · задержка подкреплений':'')+(x.miss>=3?(x.miss>=4?' · Эйра и Щитоносец':' · Эйра на поле')+(k===16?' и защита от первого приёма':''):'')):'')
  atlasPage('Глава '+(r+1),
- '<div class="stitches" aria-label="Пройдено '+k+' из 17">'+Array.from({length:17},(_,j)=>'<i class="'+(j<k?'past':j===k?'now':'')+([5,11,16].includes(j)?' giant':'')+'">'+(j===k?sigil('sails'):j===16?sigil('crown'):'')+'</i>').join('')+'</div>'+
+ '<div class="stitches" aria-label="Пройдено '+legsDone(r)+' из '+legs+'">'+routes[r].map(j=>'<i class="'+(j<k?'past':j===k?'now':'')+([5,11,16].includes(j)?' giant':'')+'">'+(j===k?sigil('sails'):j===16?sigil('crown'):'')+'</i>').join('')+'</div>'+
  worldChart(r)+'<section class="nextEncounter">'+patrolNote(m,k<17&&!choose)+'</section>'+saltLink(r)+byway(r)+(k<17&&!choose?crossing(r):'')+trailChoice(r)+
  '<div class="sailing">'+(k===17||choose?button('sagaDeck','Колода')+button('shipmates','Спутник'):'')+button('notes','Записи')+button('atlas','Миры')+'</div>'+ 
  '<details class="voyageGear"><summary>Маршрут и пройденные бои</summary>'+prepLink()+button('roadMap','Маршрут · '+itineraries[r][0],'kitLink')+expeditionBonus(r)+
  (x.choice!=null?tile('riddle',kinId(r,13),x.proof?'✦ '+w.place:'Тайна · '+w.place,x.proof?'Обе формы доступны':'Открой вторую форму и ослабь зверя'):'')+
- tile('tracks',700+r,'Пройденные бои · '+k,'Повторить бой или посмотреть добычу')+'</details>','atlas')
+ tile('tracks',700+r,'Пройденные и побочные бои','Повторить бой или свернуть на соседнюю тропу')+'</details>','atlas')
  app.querySelector('header strong').outerHTML=button('chapterStory:'+r,sigil('book')+'Сюжет','chapterBook')
  app.querySelector('header').insertAdjacentHTML('afterend',
   '<section class="landscapePage"><div class="portPainting"><i class="portArt reelArt reel'+r+' beat'+(k>=15?3:k>=12?2:k>=3?1:0)+'" aria-hidden="true"></i></div><div class="portTale">'+
-  '<small>Глава '+(r+1)+' &nbsp; ◆ &nbsp; '+(k===17?'Финал':(k+1)+' / 17')+'</small><h1>'+w.name+'</h1>'+
+  '<small>Глава '+(r+1)+' &nbsp; ◆ &nbsp; '+(k===17?'Финал':Math.min(legs,legsDone(r)+1)+' / '+legs)+'</small><h1>'+w.name+'</h1>'+
   (context?'<blockquote class="portLine'+(k===0?' spoken':'')+'">'+(k===0?'<b class="portGuest">'+guest+'</b>':'')+'<p>'+context+'</p></blockquote>':'')+encounter+'</div></section>')
  chapterDock(action)
  windMap(r,k,choose)
@@ -553,7 +582,7 @@ function tracks(){
  const r=chronicle().at,k=port(r).step
  pop('<h2>'+realms[r].name+'</h2>'+Array.from({length:17},(_,j)=>{
   const m=missions[questId(r,j)]
-  return tile('review:'+questId(r,j),m.id,m.name,j<k?'Повторить · '+routeRole(m):routeRole(m),j>=k)
+  return tile('review:'+questId(r,j),m.id,m.name,(onRoute(r,j)?j<k?'Повторить · ':'':'По желанию · ')+routeRole(m),j>=k)
  }).join(''))
 }
 function notes(r){

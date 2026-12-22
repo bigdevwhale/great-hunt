@@ -17,7 +17,8 @@ const eliteTraits=[
 ]
 function enemyPlan(m){
  const {r,k}=m
- if(k>16||r===0&&k<4)return null
+ // Enemy magic joins in from the third chapter. A legend fights with its own attack only.
+ if(k>16||r<2||k===legend)return null
  const elite=k===10||k===14||r>=3&&k===4
  const traits=elite?[[0,1],[2,3],[0,3],[1,2]][(r+(k===4?0:k===10?1:2))%4]:
    k%5===1&&!m.titan?[0]:[]
@@ -43,6 +44,7 @@ function windStart(b,deck){
  b.wind=true
  const d=b.difficulty,r=m.r
  b.plan=b.help>=3?null:enemyPlan(m)
+ if(m.calm)b.reinforceLate=true
  if(b.plan){
   b.plan.period=d===0?5:d===2?3:r<5?5:4
   b.plan.next=b.plan.period
@@ -70,7 +72,6 @@ function windRecruit(b,u,p){
  if(b.plan?.traits.includes(1)&&t%2===0)buff(u,0,2)
  if(b.difficulty===2&&t%3===1&&t>1)buff(u,1,1)
  if(b.difficulty===0||b.rested||b.help>=3)return
- if(r===11&&t%4===2)buff(u,1,1)
  if((r>=5||titan||k===duel)&&t%4===1&&t>1)buff(u,1,1)
  if(r>=8&&t%3===2)buff(u,0,1)
 }
@@ -82,7 +83,7 @@ const lastCalls=[
 ]
 function finalStand(b){
  const m=missions[b.m]
- if(!m.titan)return
+ if(!m.titan||m.r===0&&m.k===5)return // the very first guardian has two phases
  const gate=Math.max(1,Math.floor((m.hp+(b.bonusHp||0))/4))
  if(b.phase===1&&b.boss<=0)b.boss=1
  if(b.phase===2&&b.boss<=gate){
@@ -224,7 +225,8 @@ function windBoard(b,enemyMoving){
   const n=p.next-b.turn
   const label=b.snare?'Капкан!':p.mark?'Метка!':incantations[p.spell][0]+(n>0?' · '+n:'!')
   const line=app.querySelector('.divider')
-  line.insertAdjacentHTML('afterbegin',button('guide',label,'windAlert'+(n<=0||b.snare||p.mark?' due':'')))
+  // Only the threat of this turn or the next one deserves a plaque.
+  if(n<=1||b.snare||p.mark)line.insertAdjacentHTML('afterbegin',button('guide',label,'windAlert'+(n<=0||b.snare||p.mark?' due':'')))
   if(!enemyMoving&&!sel&&b.turn>1&&!b.shelter&&!b.fatigue&&!b.zone&&!b.job&&!b.longWatch&&b.goal===0){
    const advice=b.snare?'Первый атакующий получит 2 урона до удара.':p.mark?(p.spell===0?'Отмеченный боец получит 3 урона.':'Если отмеченный останется на поле, получишь 3 урона.'):n===0?incantations[p.spell][1]:''
    if(advice)app.querySelector('.hint span').textContent=advice

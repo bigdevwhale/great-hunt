@@ -22,7 +22,7 @@ The game is in Russian. No ads, no purchases, no internet.
 
 ## How it plays
 
-- **Twelve doors.** A story campaign of 12 chapters with 17 stops each: guardians, a duel, a legend, special raids and a choice of road. 36 painted story scenes, three endings.
+- **Twelve doors.** A story campaign of 12 chapters with 10 battles each, plus optional side battles: guardians, a duel, a legend, special raids and a choice of road. 36 painted story scenes, three endings.
 - **Card battles.** Place creatures in the front and back rows, cast spells, use the hunter's shot. Each chapter changes the table: tides, frost, fire, fog.
 - **Hand it to the crew.** Ordinary battles can be handed to the crew: they play your deck three times and the win counts if they take two. Guardians, duels and legends are always yours.
 - **Legends.** A legend looms over the whole field, every blow shakes the table, and its fall is a moment of its own.

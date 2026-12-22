@@ -36,7 +36,7 @@ with sync_playwright() as pw:
  assert p.evaluate("data.fight.armor===3")
  p.evaluate("data.fight.result='win';finish()")
  p.reload()
- assert p.evaluate("port(0).step===1&&limit(97)===2&&world().victories===1")
+ assert p.evaluate("port(0).step===2&&limit(97)===2&&limit(98)===2&&world().victories===1")
  tap('unwrap')
  tap('sagaNext')
  p.evaluate("""()=>{
@@ -62,12 +62,12 @@ with sync_playwright() as pw:
   for(let r=0;r<12;r++){
    if(!accessible(r))throw Error('gate '+r)
    chronicle().at=r
-   for(let k=port(r).step;k<17;k++){
+   for(let k=port(r).step;k<17;k=port(r).step){
     if(k===6&&r){sagaAction('chooseRoad',r%2);sagaAction('answer',realms[r].right)}
     const m=questId(r,k)
     const b=newFight(m,data.deck,{saga:true})
     b.result='win';award(b)
-    if(port(r).step!==k+1)throw Error('step '+k)
+    if(port(r).step!==stopFrom(r,k+1))throw Error('step '+k)
    }
   }
   save();finale()

@@ -6,6 +6,20 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. "<!-- tg skip -->" posts nothing.
 -->
 
+## [0.23.0] - 2026-12-22
+
+- **Shorter chapters.** Ten battles per chapter instead of seventeen, 120 in the whole campaign. The other 84 are optional side battles, and their cards are handed out on the way. Old saves continue from the nearest battle of the new route.
+- **No more walls.** Enemy health in all 204 battles is fitted again and kept between 20 and 52. In the hardest battles enemy reinforcements start on turn 3. The first legend and the last chapter are much fairer.
+- **One new rule at a time.** Squad orders join in from chapter 2 and enemy magic from chapter 3. Legends fight with their own attack only.
+- **A calmer table.** The enemy plate shows only this turn's action, magic plaques appear a turn before they matter, and a hint explains how to stop a legend's blow one turn ahead.
+- **Faster start.** The story of the world takes three pages instead of five.
+
+<!-- tg
+Главы стали короче: 10 боёв вместо 17, остальные по желанию.
+Бои без стен: первая легенда и последняя глава заметно честнее.
+Новые правила появляются постепенно, а в бою меньше лишнего текста.
+-->
+
 ## [0.22.0] - 2026-12-21
 
 - **Hand a battle to the crew.** Ordinary battles on a chapter page have «Доверить бой команде»: the crew plays your deck three times, and if it wins two, the win counts at once with the usual reward and story. Otherwise nothing is spent. Openers, guardians, duels, legends, special raids and road choices are always played by hand.

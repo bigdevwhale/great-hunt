@@ -16,7 +16,8 @@ function main(){
  assert.equal(tired.fatigue,2);assert.equal(tired.hp,27)
  for(let r=0;r<12;r++){
   const elite=fresh(r,10)
-  assert.ok(elite.plan.elite&&elite.plan.traits.length===2)
+  if(r<2)assert.equal(elite.plan,null) // magic joins in from chapter 3
+  else assert.ok(elite.plan.elite&&elite.plan.traits.length===2)
   const lord=fresh(r,16)
   lord.boss=0;settle(lord)
   assert.equal(lord.phase,3);assert.ok(lord.shelter&&!lord.result)

@@ -23,7 +23,7 @@ function cabin(){
  const w=world(),s=chronicle(),next=port(s.at).step<17?s.at:realms.findIndex(x=>accessible(x.r)&&port(x.r).step<17)
  const rank=1+Math.floor(w.victories/5),stage=voyageStage()
  const action=next<0?'Выбрать финал':totalLegs()?'Продолжить':'Начать путь'
- const chapter=next<0?'Двенадцать дверей':'Глава '+(next+1)+' &nbsp;·&nbsp; '+(port(next).step+1)+' / 17'
+ const chapter=next<0?'Двенадцать дверей':'Глава '+(next+1)+' &nbsp;·&nbsp; '+Math.min(legs,legsDone(next)+1)+' / '+legs
  const nav=hearthButton('atlas',8,'Миры')+hearthButton('album',0,'Альбом'+(lodge().packs?' · '+lodge().packs:''))+hearthButton('map',2,'Вылазки')+
   hearthButton('workshop',6,'Мой стол')+hearthButton('fireplace',5,'У очага')+hearthButton('furnish',7,'Интерьер')+
   (stage>=2?hearthButton('beyond',3,'Рейсы'):'')+(stage>=1?hearthButton('chest',4,'Трофеи'):'')+

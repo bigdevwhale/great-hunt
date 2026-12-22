@@ -309,8 +309,7 @@ function presentWorld(b,m,start){
  if(legendary&&start&&!app.querySelector('.legendShadow'))app.querySelector('.arena')?.insertAdjacentHTML('beforebegin','<div class="legendShadow" aria-hidden="true">'+art(b.saltArt??m.id)+'</div>')
  if(!legendary)app.querySelector('.legendShadow')?.remove()
  if(legendary){
-  const n=3-b.turn%3
-  label.innerHTML=sigil(sign)+(n===3?intent(b).label:intent(b).label+' · '+name+' через '+n+(n===1?' ход':' хода'))
+  label.innerHTML=(b.turn%3?'':sigil(sign))+intent(b).label
   label.title=lords[m.r]+' Сорви приём · '+counterWays[m.r][0]
  }
  if(!start)return

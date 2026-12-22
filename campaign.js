@@ -131,7 +131,7 @@ function guild(page=0){
   gate(1,'market',78,'Лавка выдр','Сегодня в продаже')+
   gate(2,'crew',6,'Корабль и команда','Спутники и улучшения')+
   tile('badges',1103,'Достижения',w.badges.length+' из '+achievements().length),
-  tile('atlas',700,'Двенадцать дверей','Основной сюжет · '+totalLegs()+' / 204')+
+  tile('atlas',700,'Двенадцать дверей','Основной сюжет · '+voyageLegs()+' / '+allLegs)+
   gate(1,'beyond',1198,'Особые рейсы','Дополнительно · семь рейсов в новые земли')+
   gate(2,'jobs',46,'Доска контрактов',quests[w.contract]||'Побочное задание · премия 25 <i class="coin" role="img" aria-label="монет"></i>')+(open(3)?rumor():tile('visit:'+wanted(),missions[wanted()].id,'Розыск','Откроется после 3 побед',true)),
   gate(4,'arena',96,'Пробная арена','Выбери две школы · доступно 75 карт')+

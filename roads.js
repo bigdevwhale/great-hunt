@@ -35,6 +35,11 @@ function roadPlan(r){
   }
   save()
  }
+ // A side stop is only offered on the main route. This also moves the unused stops of older saves.
+ for(const a of x.road)if(a[2]==null&&!onRoute(r,a[0])){
+  const free=routes[r].filter(k=>k>=x.step&&k>0&&k<15&&![5,6,11].includes(k)&&k!==itineraries[r][1]&&k!==itineraries[r][2]&&!x.road.some(b=>b[0]===k))
+  if(free.length)a[0]=free.sort((p,q)=>Math.abs(p-a[0])-Math.abs(q-a[0]))[0]
+ }
  return x.road
 }
 const roadAt=r=>roadPlan(r).find(a=>a[0]===port(r).step&&a[2]==null)
@@ -65,7 +70,7 @@ function chooseWay(r,j){
  if(typeof effect==='number')data.coins+=effect
  else if(effect==='pack')lodge().packs++
  else if(effect==='skip'){
-  x.step++;x.miss=0;x.assist=false
+  x.step=stopFrom(r,x.step+1);x.miss=0;x.assist=false
   learnPath(r,0);learnPath(r,x.choice+1);if(x.proof)learnPath(r,2-x.choice)
   memories(r)
  }else{x.boon=effect;x.rest=effect==='ambush'?1:2}

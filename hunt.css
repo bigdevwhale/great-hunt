@@ -3935,3 +3935,7 @@ svg.sigil.inked,:is(#app,#modal) svg.sigil.inked{-webkit-mask:none!important;mas
 #app.battle .legendShadow:after{display:none}
 #app.battle.fury .legendShadow{opacity:.5}
 #app.battle.lastStand .legendShadow{opacity:.6}
+/* The legend stays readable behind a full table. */
+#app.battle .legendShadow{width:min(92vw,46dvh);top:12%;opacity:.62;filter:saturate(1.1) contrast(1.08)}
+#app.battle.fury .legendShadow{opacity:.74}
+#app.battle.lastStand .legendShadow{opacity:.84}

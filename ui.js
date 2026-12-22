@@ -5,6 +5,7 @@ let data={intro:0,coins:20,wins:[],deck:startDeck(),fight:null,coffee:false,soun
 try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{}
 world()
 if(data.fight)upgradeFight(data.fight)
+settleRoutes()
 let screen='',sel=null,draft=[],timer,audio,locked=false
 function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{say('Не удалось сохранить игру на устройстве.')}}
 function say(s){let t=document.querySelector('#toast');t.textContent=s;t.className='up';clearTimeout(timer);timer=setTimeout(()=>t.className='',2700)}
@@ -77,17 +78,16 @@ function fireflies(n=16){
   '<i style="left:'+(3+i*37%94)+'%;top:'+(6+i*29%85)+'%;animation-delay:-'+(i*.89).toFixed(2)+'s;animation-duration:'+(5+i%6)+'s"></i>').join('')+'</div>'
 }
 // The world, told before the prologue: what the doors, the Guild, the cards and the net are. Replayable from the story menu.
+// Title, words, painting. Three pages, so the first card is in hand sooner.
 const worldPages=[
- ['Море дверей','Наш мир — море, а в нём двенадцать дверей. За каждой свой мир: крыши, где удят рыбу из окон, сады на птичьих костях, города улиток. Между дверями ходят корабли.'],
- ['Охотники Гильдии','В мирах живут звери-чудеса. Охотники Гильдии их не убивают, а уводят в карты. Карта помнит силу зверя, и в бою он выходит из неё снова.'],
- ['Сеть дорог','Но кто-то связал сеть из дорог. Она ловит целые миры, и двери одна за другой закрываются. Кто остался по ту сторону, тот уже не возвращается.'],
- ['Команда','Я капитан. Со мной Бруно — корабельный кок и лучший охотник на борту. Его кухня — наш штаб, а колода карт — наше оружие.'],
- ['Великая охота','Великая охота — путь через все двенадцать дверей. В каждом мире зверь-вожак стережёт дорогу дальше. А за последней дверью двенадцать лет назад осталась Лада.']
+ ['Море дверей','Наш мир — море, а в нём двенадцать дверей. За каждой свой мир: крыши, где удят рыбу из окон, сады на птичьих костях, города улиток. Между дверями ходят корабли.',0],
+ ['Охотники Гильдии','В мирах живут звери-чудеса. Охотники уводят их в карты, и в бою зверь выходит из карты снова. Я капитан, а Бруно — корабельный кок и лучший охотник на борту.',1],
+ ['Великая охота','Кто-то связал сеть из дорог, и двери закрываются одна за другой. Мы идём через все двенадцать: за последней двенадцать лет назад осталась Лада.',2]
 ]
 function worldIntro(i=0,revisit=false){
  const go=n=>(revisit?'worldAgain:':'world:')+n,last=i===worldPages.length-1
- const next=last?(revisit?'storyMenu:'+chronicle().at:'intro:0'):go(i+1),[title,line]=worldPages[i]
- show('cinema dialogue reel narration worldCut','<div class="stagePicture" data-turn="'+next+'"><i class="reelArt world'+i+'" aria-hidden="true"></i>'+fireflies(8)+'</div>'+
+ const next=last?(revisit?'storyMenu:'+chronicle().at:'intro:0'):go(i+1),[title,line,painting]=worldPages[i]
+ show('cinema dialogue reel narration worldCut','<div class="stagePicture" data-turn="'+next+'"><i class="reelArt world'+painting+'" aria-hidden="true"></i>'+fireflies(8)+'</div>'+
   '<div class="stageNav">'+(i?backCut(go(i-1)):'')+'<small>О мире · '+(i+1)+' / '+worldPages.length+'</small>'+button(revisit?'storyMenu:'+chronicle().at:'intro:0',revisit?'Закрыть':'Пропустить','skipCut')+'</div>'+
   '<section class="subtitle"><h2 class="reelTitle">'+title+'</h2><p>'+line+'</p>'+button(next,(last?(revisit?'К сюжету':'Двенадцать лет назад'):'Дальше')+sigil('arrow'),'cutAdvance')+'</section>')
  screen='intro'
@@ -282,8 +282,8 @@ function hint(b){
  if(!sel&&b.contract===1)return 'Продержись до начала 11-го хода.'
  if(!sel&&b.side===2&&b.turn===1)return outlaws[missions[b.m].r][2]
  if(!sel&&b.saga&&missions[b.m].k===legend&&b.turn%3===0)return (canDeflect(b)?'✓ ':'Сорви шквал · ')+counterWays[missions[b.m].r][0]+'.'
+ if(!sel&&b.saga&&missions[b.m].k===legend&&b.turn%3===2&&!b.shelter)return 'Следующим ходом шквал. Чтобы сорвать его, '+counterWays[missions[b.m].r][0]+'.'
  if(!sel&&b.job)return watchHint(b)
- if(!sel&&b.longWatch&&b.turn>1)return trailStatus(b)+' · '+missionText(missions[b.m])
  if(!sel&&b.turn===1&&b.saltTitle)return b.saltRule
  if(!sel&&b.zone)return zoneHint(b)
  if(!sel&&b.saga&&b.goal===-1)return (b.extra==='trial'?b.turn+'/10 · ':'')+trailPrompt(b)

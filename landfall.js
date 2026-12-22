@@ -220,12 +220,12 @@ function storyMenu(r,fromChapter=false){
  const last=open-1
  const hint=last<0?arrivalLines[r]:bookLines(r,last).slice(-1)[0][1]
  const play=p=>button((fromChapter?'chapterReplay:':'replay:')+(9*r+3*p),'Смотреть сцену'+sigil('arrow'),'watchAgain')
- const next=open<3?'Следующая сцена после боя '+(folioStops[open]+1)+' из 17':'Все три сцены открыты'
+ const next=open<3?'Следующая сцена после боя '+(routes[r].indexOf(folioStops[open])+1)+' из '+legs:'Все три сцены открыты'
  const to=k===17?(r===11?'finals':'atlas'):'island:'+r
  const action=k===17?(r===11?'К финалу':'Выбрать главу'):k===6&&x.choice==null?'Выбрать путь':(k?'Продолжить':'К первому бою')+' · '+missions[questId(r,k)].name
  const pages=folioStops.slice(0,open).map((stop,p)=>'<details><summary>'+bookHeading(r,p)+'</summary>'+(p===last?'':play(p))+bookEntry(r,stop)+'</details>').reverse().join('')
  panel('Сюжет','<div class="bookNav">'+nav(-1,'‹ Глава')+button('revisitIntro','Вступление')+nav(1,'Глава ›')+'</div>'+
-  '<small>Глава '+(r+1)+' · '+k+' / 17</small><h2>'+w.name+'</h2>'+
+  '<small>Глава '+(r+1)+' · '+legsDone(r)+' / '+legs+'</small><h2>'+w.name+'</h2>'+
   '<div class="scenePreview">'+(r===0&&last===0?scenePlate('flight',0):panorama(r)+actor(crossingsBook[r][1]))+(last<0?'':play(last))+'</div>'+
   (last>=0?'<small>Последняя сцена · '+bookHeading(r,last)+'</small>':'')+
   '<p>'+hint+'</p>'+(x.reply!=null?'<p class="pastChoice">Ваш ответ · '+crossingsBook[r][3+x.reply][0]+'</p>':'')+
